@@ -10,13 +10,14 @@ const Footer: React.FC = () => {
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center">
-                <GraduationCap className="w-6 h-6 text-primary-foreground" />
-              </div>
-              <span className="font-bold text-lg text-foreground">Health eLearning</span>
+              <img
+                src="/images/nphi-logo.png"
+                alt="NPHI Logo"
+                className="h-12 w-auto object-contain bg-white/90 p-1 rounded"
+              />
             </div>
             <p className="text-muted-foreground text-sm max-w-md">
-              Empowering health workers with accessible, high-quality training. 
+              Empowering health workers with accessible, high-quality training.
               Earn CPD points while advancing your skills from anywhere.
             </p>
           </div>

@@ -9,7 +9,7 @@ const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -38,19 +38,21 @@ const Login: React.FC = () => {
       {/* Left Panel - Hero */}
       <div className="hidden lg:flex lg:w-1/2 gradient-hero relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iNCIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
-        
-        <div className="relative z-10 flex flex-col justify-center p-12 text-primary-foreground">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-8 animate-float">
-            <GraduationCap className="w-12 h-12" />
-          </div>
-          
+
+        <div className="relative z-10 flex flex-col justify-center items-start p-12 text-primary-foreground">
+          <img
+            src="/images/nphi-logo.png"
+            alt="NPHI Logo"
+            className="h-40 w-auto mb-8 animate-float bg-white/90 p-3 rounded-xl"
+          />
+
           <h1 className="text-4xl xl:text-5xl font-bold mb-6 leading-tight">
             Empowering Health<br />
             Workers Worldwide
           </h1>
-          
+
           <p className="text-lg text-white/80 mb-8 max-w-md">
-            Access quality training, earn CPD points, and advance your healthcare career 
+            Access quality training, earn CPD points, and advance your healthcare career
             with our comprehensive eLearning platform.
           </p>
 
@@ -76,10 +78,11 @@ const Login: React.FC = () => {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center justify-center gap-3 mb-8">
-            <div className="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center shadow-button">
-              <GraduationCap className="w-7 h-7 text-primary-foreground" />
-            </div>
-            <span className="font-bold text-2xl text-foreground">NPHI eLearning</span>
+            <img
+              src="/images/nphi-logo.png"
+              alt="NPHI Logo"
+              className="h-16 w-auto object-contain"
+            />
           </div>
 
           <div className="text-center mb-8">

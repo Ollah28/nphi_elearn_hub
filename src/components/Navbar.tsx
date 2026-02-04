@@ -56,8 +56,12 @@ const Navbar: React.FC = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/dashboard" className="font-bold text-xl text-foreground hover:text-primary transition-colors">
-            NPHI eLearning
+          <Link to="/dashboard" className="flex items-center gap-2">
+            <img 
+              src="/images/nphi-logo.png" 
+              alt="NPHI Logo" 
+              className="h-12 w-auto object-contain"
+            />
           </Link>
 
           {/* Desktop Navigation */}
