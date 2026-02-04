@@ -10,9 +10,9 @@ import {
   Award, 
   Settings, 
   BarChart3,
-  LogOut,
-  GraduationCap
+  LogOut
 } from 'lucide-react';
+import nphiLogo from '@/assets/nphi-logo.png';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -57,12 +57,11 @@ const Navbar: React.FC = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/dashboard" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center shadow-button transition-transform group-hover:scale-105">
-              <GraduationCap className="w-6 h-6 text-primary-foreground" />
-            </div>
-            <span className="font-bold text-lg text-foreground hidden sm:block">
-              Health eLearning
-            </span>
+            <img 
+              src={nphiLogo} 
+              alt="NPHI Logo" 
+              className="h-12 w-auto transition-transform group-hover:scale-105"
+            />
           </Link>
 
           {/* Desktop Navigation */}
