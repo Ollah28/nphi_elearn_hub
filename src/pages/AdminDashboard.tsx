@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCourses } from '@/context/CourseContext';
+import { useAuth } from '@/context/AuthContext';
+import { mockNotifications, mockReportData } from '@/utils/mockData';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { 
@@ -11,14 +13,27 @@ import {
   FileText,
   HelpCircle,
   X,
-  Save
+  Save,
+  Users,
+  Award,
+  Download,
+  Bell,
+  Shield,
+  Database,
+  TrendingUp,
+  CheckCircle
 } from 'lucide-react';
 import { Course, Module } from '@/utils/mockData';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard: React.FC = () => {
   const { courses, addCourse, deleteCourse, updateCourse } = useCourses();
+  const { user, users } = useAuth();
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
+  const [dismissedNotifications, setDismissedNotifications] = useState<string[]>([]);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -32,6 +47,21 @@ const AdminDashboard: React.FC = () => {
   });
 
   const [modules, setModules] = useState<Omit<Module, 'id'>[]>([]);
+
+  useEffect(() => {
+    const hasSeenWelcome = localStorage.getItem(`welcome_shown_${user?.id}`);
+    if (!hasSeenWelcome && user) {
+      setShowWelcomeModal(true);
+      localStorage.setItem(`welcome_shown_${user.id}`, 'true');
+    }
+  }, [user]);
+
+  const notifications = mockNotifications
+    .filter(n => n.targetRoles.includes('admin') && !dismissedNotifications.includes(n.id));
+
+  const dismissNotification = (id: string) => {
+    setDismissedNotifications(prev => [...prev, id]);
+  };
 
   const resetForm = () => {
     setFormData({
@@ -105,8 +135,16 @@ const AdminDashboard: React.FC = () => {
 
     if (editingCourse) {
       updateCourse(editingCourse.id, courseData);
+      toast({
+        title: "Course Updated",
+        description: `${formData.title} has been updated.`,
+      });
     } else {
       addCourse(courseData);
+      toast({
+        title: "Course Created",
+        description: `${formData.title} has been added to the catalog.`,
+      });
     }
 
     closeModal();
@@ -115,8 +153,38 @@ const AdminDashboard: React.FC = () => {
   const handleDelete = (id: string) => {
     if (window.confirm('Are you sure you want to delete this course?')) {
       deleteCourse(id);
+      toast({
+        title: "Course Deleted",
+        description: "The course has been removed.",
+      });
     }
   };
+
+  const handleBackupData = () => {
+    const data = {
+      courses,
+      users,
+      exportDate: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nphi-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({
+      title: "Backup Created",
+      description: "System data has been exported.",
+    });
+  };
+
+  // Aggregate stats
+  const totalEnrollments = users.reduce((acc, u) => acc + u.progress.length + u.completedCourses.length, 0);
+  const totalCompletions = users.reduce((acc, u) => acc + u.completedCourses.length, 0);
+  const totalCpdAwarded = users.reduce((acc, u) => acc + u.totalCpdPoints, 0);
+
+  const COLORS = ['hsl(var(--primary))', 'hsl(var(--success))', 'hsl(var(--warning))', 'hsl(var(--accent))', 'hsl(var(--destructive))'];
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -124,27 +192,64 @@ const AdminDashboard: React.FC = () => {
       
       <main className="flex-1">
         {/* Header */}
-        <section className="bg-card border-b border-border py-8">
+        <section className="gradient-hero text-primary-foreground py-8 lg:py-12">
           <div className="container mx-auto px-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h1 className="text-2xl lg:text-3xl font-bold text-foreground mb-2">Admin Dashboard</h1>
-                <p className="text-muted-foreground">Manage courses and content</p>
+                <h1 className="text-2xl lg:text-3xl font-bold mb-2">Admin Dashboard</h1>
+                <p className="text-white/80">Full system control and management</p>
+                <span className="inline-block mt-2 px-3 py-1 bg-white/20 rounded-full text-sm font-medium backdrop-blur-sm">
+                  <Shield className="w-4 h-4 inline mr-1" />
+                  Administrator
+                </span>
               </div>
-              <button 
-                onClick={() => openModal()}
-                className="btn-primary flex items-center gap-2"
-              >
-                <Plus className="w-5 h-5" />
-                Add New Course
-              </button>
+              <div className="flex gap-3">
+                <button 
+                  onClick={handleBackupData}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm text-white font-medium rounded-lg hover:bg-white/30 transition-colors"
+                >
+                  <Database className="w-5 h-5" />
+                  Backup Data
+                </button>
+                <button 
+                  onClick={() => openModal()}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-white text-primary font-semibold rounded-xl hover:bg-white/90 transition-colors shadow-lg"
+                >
+                  <Plus className="w-5 h-5" />
+                  Add Course
+                </button>
+              </div>
             </div>
           </div>
         </section>
 
+        {/* Notifications */}
+        {notifications.length > 0 && (
+          <section className="container mx-auto px-4 mt-8">
+            {notifications.map(notification => (
+              <div 
+                key={notification.id}
+                className="mb-4 rounded-xl p-4 flex items-center gap-4 bg-destructive/5 border border-destructive/20"
+              >
+                <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-destructive/10">
+                  <Bell className="w-5 h-5 text-destructive" />
+                </div>
+                <p className="flex-1 text-foreground">{notification.message}</p>
+                <button 
+                  onClick={() => dismissNotification(notification.id)}
+                  className="text-muted-foreground hover:text-foreground p-1"
+                  aria-label="Dismiss notification"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </section>
+        )}
+
         {/* Stats */}
         <section className="container mx-auto px-4 py-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
             <div className="stat-card">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -152,53 +257,111 @@ const AdminDashboard: React.FC = () => {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-foreground">{courses.length}</p>
-                  <p className="text-sm text-muted-foreground">Total Courses</p>
+                  <p className="text-sm text-muted-foreground">Courses</p>
                 </div>
               </div>
             </div>
             <div className="stat-card">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center">
-                  <Video className="w-6 h-6 text-success" />
+                  <Users className="w-6 h-6 text-success" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">
-                    {courses.reduce((acc, c) => acc + c.modules.filter(m => m.type === 'video').length, 0)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Video Modules</p>
+                  <p className="text-2xl font-bold text-foreground">{users.length}</p>
+                  <p className="text-sm text-muted-foreground">Users</p>
                 </div>
               </div>
             </div>
             <div className="stat-card">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-warning/10 flex items-center justify-center">
-                  <HelpCircle className="w-6 h-6 text-warning" />
+                  <TrendingUp className="w-6 h-6 text-warning" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">
-                    {courses.reduce((acc, c) => acc + c.modules.filter(m => m.type === 'quiz').length, 0)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Quizzes</p>
+                  <p className="text-2xl font-bold text-foreground">{totalEnrollments}</p>
+                  <p className="text-sm text-muted-foreground">Enrollments</p>
                 </div>
               </div>
             </div>
             <div className="stat-card">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
-                  <FileText className="w-6 h-6 text-accent" />
+                  <CheckCircle className="w-6 h-6 text-accent" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">
-                    {courses.reduce((acc, c) => acc + c.cpdPoints, 0)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Total CPD Points</p>
+                  <p className="text-2xl font-bold text-foreground">{totalCompletions}</p>
+                  <p className="text-sm text-muted-foreground">Completions</p>
                 </div>
+              </div>
+            </div>
+            <div className="stat-card">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-destructive/10 flex items-center justify-center">
+                  <Award className="w-6 h-6 text-destructive" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-foreground">{totalCpdAwarded}</p>
+                  <p className="text-sm text-muted-foreground">CPD Awarded</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Charts Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div className="card-elevated p-6">
+              <h3 className="font-semibold text-foreground mb-4">Enrollment Trends</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={mockReportData.enrollmentByMonth}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: 'hsl(var(--card))', 
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '8px'
+                      }}
+                    />
+                    <Bar dataKey="enrollments" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+            <div className="card-elevated p-6">
+              <h3 className="font-semibold text-foreground mb-4">Category Distribution</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={mockReportData.categoryDistribution}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={100}
+                      fill="#8884d8"
+                      paddingAngle={5}
+                      dataKey="value"
+                      label={({ category }) => category}
+                    >
+                      {mockReportData.categoryDistribution.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
             </div>
           </div>
 
           {/* Course Table */}
           <div className="card-elevated overflow-hidden">
+            <div className="p-6 border-b border-border">
+              <h2 className="text-xl font-bold text-foreground">Course Management</h2>
+              <p className="text-sm text-muted-foreground">Add, edit, or remove courses</p>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-muted/50">
@@ -267,6 +430,29 @@ const AdminDashboard: React.FC = () => {
       </main>
 
       <Footer />
+
+      {/* Welcome Modal */}
+      {showWelcomeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-card w-full max-w-md rounded-xl shadow-xl overflow-hidden animate-slide-up">
+            <div className="p-6 text-center">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full gradient-primary flex items-center justify-center">
+                <Shield className="w-8 h-8 text-primary-foreground" />
+              </div>
+              <h2 className="text-xl font-bold text-foreground mb-2">Welcome, Administrator!</h2>
+              <p className="text-muted-foreground mb-6">
+                As an Admin, you have full control over the platform. You can manage courses, users, view global reports, backup data, and configure system settings. Be careful with destructive actions!
+              </p>
+              <button 
+                onClick={() => setShowWelcomeModal(false)}
+                className="btn-primary w-full"
+              >
+                Let's Go
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Course Modal */}
       {isModalOpen && (
@@ -417,7 +603,7 @@ const AdminDashboard: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => removeModule(index)}
-                            className="p-1 text-muted-foreground hover:text-destructive"
+                            className="p-1 text-muted-foreground hover:text-destructive transition-colors"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -428,13 +614,13 @@ const AdminDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 p-6 border-t border-border bg-muted/30">
-                <button type="button" onClick={closeModal} className="btn-secondary">
+              <div className="flex gap-3 p-6 border-t border-border">
+                <button type="button" onClick={closeModal} className="btn-secondary flex-1">
                   Cancel
                 </button>
-                <button type="submit" className="btn-primary flex items-center gap-2">
+                <button type="submit" className="btn-primary flex-1 flex items-center justify-center gap-2">
                   <Save className="w-4 h-4" />
-                  {editingCourse ? 'Save Changes' : 'Create Course'}
+                  {editingCourse ? 'Update Course' : 'Create Course'}
                 </button>
               </div>
             </form>

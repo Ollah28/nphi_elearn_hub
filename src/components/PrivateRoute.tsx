@@ -27,7 +27,11 @@ const PrivateRoute: React.FC<PrivateRouteProps> = ({ children, allowedRoles }) =
   }
 
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/dashboard" replace />;
+    // Redirect to role-appropriate dashboard with 403-like behavior
+    const redirectPath = user.role === 'admin' ? '/admin-dashboard' 
+      : user.role === 'manager' ? '/manager-dashboard' 
+      : '/learner-dashboard';
+    return <Navigate to={redirectPath} replace />;
   }
 
   return <>{children}</>;
