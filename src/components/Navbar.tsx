@@ -12,7 +12,7 @@ import {
   BarChart3,
   LogOut
 } from 'lucide-react';
-import nphiLogo from '@/assets/nphi-logo.png';
+
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -56,12 +56,8 @@ const Navbar: React.FC = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/dashboard" className="flex items-center gap-2 group">
-            <img 
-              src={nphiLogo} 
-              alt="NPHI Logo" 
-              className="h-12 w-auto transition-transform group-hover:scale-105"
-            />
+          <Link to="/dashboard" className="font-bold text-xl text-foreground hover:text-primary transition-colors">
+            NPHI eLearning
           </Link>
 
           {/* Desktop Navigation */}
