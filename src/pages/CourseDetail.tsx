@@ -4,12 +4,12 @@ import { useAuth } from '@/context/AuthContext';
 import { useCourses } from '@/context/CourseContext';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { 
-  ChevronLeft, 
-  Play, 
-  FileText, 
-  HelpCircle, 
-  CheckCircle, 
+import {
+  ChevronLeft,
+  Play,
+  FileText,
+  HelpCircle,
+  CheckCircle,
   Circle,
   Clock,
   Award,
@@ -27,14 +27,14 @@ const CourseDetail: React.FC = () => {
   const navigate = useNavigate();
   const { user, updateUserProgress, completeCourse } = useAuth();
   const { getCourseById } = useCourses();
-  
+
   const [activeModuleIndex, setActiveModuleIndex] = useState(0);
   const [expandedModules, setExpandedModules] = useState<string[]>([]);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [quizScore, setQuizScore] = useState(0);
   const [completedModules, setCompletedModules] = useState<string[]>([]);
-  
+
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const course = getCourseById(id || '');
@@ -82,7 +82,10 @@ const CourseDetail: React.FC = () => {
   const isCourseComplete = user?.completedCourses.includes(course.id);
 
   const handleEnroll = () => {
-    if (!user) return;
+    if (!user) {
+      navigate('/login');
+      return;
+    }
     updateUserProgress(course.id, {
       progress: 0,
       lastModuleIndex: 0,
@@ -94,7 +97,7 @@ const CourseDetail: React.FC = () => {
     if (!completedModules.includes(moduleId)) {
       const newCompleted = [...completedModules, moduleId];
       setCompletedModules(newCompleted);
-      
+
       // Update progress
       const newProgress = Math.round((newCompleted.length / totalModules) * 100);
       updateUserProgress(course.id, {
@@ -106,7 +109,7 @@ const CourseDetail: React.FC = () => {
 
   const handleModuleComplete = () => {
     markModuleComplete(currentModule.id);
-    
+
     if (activeModuleIndex < totalModules - 1) {
       setActiveModuleIndex(activeModuleIndex + 1);
       setQuizAnswers({});
@@ -116,18 +119,18 @@ const CourseDetail: React.FC = () => {
 
   const handleQuizSubmit = () => {
     if (!currentModule.questions) return;
-    
+
     let correct = 0;
     currentModule.questions.forEach(q => {
       if (quizAnswers[q.id] === q.correctAnswer) {
         correct++;
       }
     });
-    
+
     const score = Math.round((correct / currentModule.questions.length) * 100);
     setQuizScore(score);
     setQuizSubmitted(true);
-    
+
     if (score >= 70) {
       markModuleComplete(currentModule.id);
     }
@@ -139,8 +142,8 @@ const CourseDetail: React.FC = () => {
   };
 
   const toggleModuleExpand = (moduleId: string) => {
-    setExpandedModules(prev => 
-      prev.includes(moduleId) 
+    setExpandedModules(prev =>
+      prev.includes(moduleId)
         ? prev.filter(id => id !== moduleId)
         : [...prev, moduleId]
     );
@@ -177,7 +180,7 @@ const CourseDetail: React.FC = () => {
             </button>
           </div>
         );
-      
+
       case 'pdf':
         return (
           <div className="space-y-4">
@@ -218,7 +221,7 @@ const CourseDetail: React.FC = () => {
             </button>
           </div>
         );
-      
+
       case 'quiz':
         return (
           <div className="space-y-6">
@@ -226,7 +229,7 @@ const CourseDetail: React.FC = () => {
               <h3 className="text-xl font-semibold text-foreground mb-6">
                 {currentModule.title}
               </h3>
-              
+
               {currentModule.questions?.map((question, qIndex) => (
                 <div key={question.id} className="mb-6 last:mb-0">
                   <p className="font-medium text-foreground mb-3">
@@ -237,7 +240,7 @@ const CourseDetail: React.FC = () => {
                       const isSelected = quizAnswers[question.id] === oIndex;
                       const isCorrect = question.correctAnswer === oIndex;
                       const showResult = quizSubmitted;
-                      
+
                       let bgColor = 'bg-muted hover:bg-muted/80';
                       if (showResult && isSelected && isCorrect) {
                         bgColor = 'bg-success/20 border-success';
@@ -248,20 +251,18 @@ const CourseDetail: React.FC = () => {
                       } else if (isSelected) {
                         bgColor = 'bg-primary/10 border-primary';
                       }
-                      
+
                       return (
                         <button
                           key={oIndex}
-                          onClick={() => !quizSubmitted && setQuizAnswers({...quizAnswers, [question.id]: oIndex})}
+                          onClick={() => !quizSubmitted && setQuizAnswers({ ...quizAnswers, [question.id]: oIndex })}
                           disabled={quizSubmitted}
-                          className={`w-full text-left p-4 rounded-lg border transition-all ${bgColor} ${
-                            isSelected ? 'border-2' : 'border-border'
-                          }`}
+                          className={`w-full text-left p-4 rounded-lg border transition-all ${bgColor} ${isSelected ? 'border-2' : 'border-border'
+                            }`}
                         >
                           <span className="flex items-center gap-3">
-                            <span className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                              isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground'
-                            }`}>
+                            <span className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground'
+                              }`}>
                               {isSelected && <CheckCircle className="w-4 h-4" />}
                             </span>
                             <span className="text-foreground">{option}</span>
@@ -272,15 +273,15 @@ const CourseDetail: React.FC = () => {
                   </div>
                 </div>
               ))}
-              
+
               {quizSubmitted ? (
                 <div className={`p-4 rounded-lg ${quizScore >= 70 ? 'bg-success/10' : 'bg-destructive/10'}`}>
                   <p className={`font-semibold ${quizScore >= 70 ? 'text-success' : 'text-destructive'}`}>
                     Your Score: {quizScore}%
                   </p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    {quizScore >= 70 
-                      ? 'Great job! You passed the assessment.' 
+                    {quizScore >= 70
+                      ? 'Great job! You passed the assessment.'
                       : 'You need at least 70% to pass. Please review and try again.'}
                   </p>
                 </div>
@@ -294,7 +295,7 @@ const CourseDetail: React.FC = () => {
                 </button>
               )}
             </div>
-            
+
             {quizSubmitted && quizScore >= 70 && activeModuleIndex < totalModules - 1 && (
               <button
                 onClick={handleModuleComplete}
@@ -304,7 +305,7 @@ const CourseDetail: React.FC = () => {
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}
-            
+
             {quizSubmitted && quizScore < 70 && (
               <button
                 onClick={() => {
@@ -324,37 +325,36 @@ const CourseDetail: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      
+
       <main className="flex-1">
         {/* Header */}
         <section className="bg-card border-b border-border py-6">
           <div className="container mx-auto px-4">
-            <Link 
-              to="/courses" 
+            <Link
+              to="/courses"
               className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground mb-4"
             >
               <ChevronLeft className="w-4 h-4" />
               Back to Courses
             </Link>
-            
+
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="badge badge-primary">{course.category}</span>
-                  <span className={`badge ${
-                    course.level === 'Beginner' ? 'badge-success' :
+                  <span className={`badge ${course.level === 'Beginner' ? 'badge-success' :
                     course.level === 'Intermediate' ? 'badge-warning' : 'badge-primary'
-                  }`}>
+                    }`}>
                     {course.level}
                   </span>
                 </div>
-                
+
                 <h1 className="text-2xl lg:text-3xl font-bold text-foreground mb-3">
                   {course.title}
                 </h1>
-                
+
                 <p className="text-muted-foreground mb-4">{course.description}</p>
-                
+
                 <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <Clock className="w-4 h-4" />
@@ -374,13 +374,13 @@ const CourseDetail: React.FC = () => {
                   </span>
                 </div>
               </div>
-              
+
               {!isEnrolled && (
                 <button onClick={handleEnroll} className="btn-primary lg:w-auto">
                   Enroll Now - Earn {course.cpdPoints} CPD
                 </button>
               )}
-              
+
               {isEnrolled && !isCourseComplete && completedModules.length === totalModules && (
                 <button onClick={handleCompleteCourse} className="btn-primary gradient-success lg:w-auto flex items-center gap-2">
                   <Award className="w-5 h-5" />
@@ -388,7 +388,7 @@ const CourseDetail: React.FC = () => {
                 </button>
               )}
             </div>
-            
+
             {isEnrolled && (
               <div className="mt-6">
                 <div className="flex justify-between text-sm mb-2">
@@ -421,13 +421,16 @@ const CourseDetail: React.FC = () => {
                     <Play className="w-10 h-10 text-primary-foreground" />
                   </div>
                   <h3 className="text-xl font-bold text-foreground mb-2">
-                    Ready to Start Learning?
+                    {user ? 'Ready to Start Learning?' : 'Login to Start Learning'}
                   </h3>
                   <p className="text-muted-foreground mb-6">
-                    Enroll now to access all {totalModules} modules and earn {course.cpdPoints} CPD points upon completion.
+                    {user
+                      ? `Enroll now to access all ${totalModules} modules and earn ${course.cpdPoints} CPD points upon completion.`
+                      : `You must be logged in to enroll in this course and earn ${course.cpdPoints} CPD points.`
+                    }
                   </p>
                   <button onClick={handleEnroll} className="btn-primary">
-                    Enroll in This Course
+                    {user ? 'Enroll in This Course' : 'Log in to Enroll'}
                   </button>
                 </div>
               )}
@@ -442,14 +445,14 @@ const CourseDetail: React.FC = () => {
                     {completedModules.length} of {totalModules} completed
                   </p>
                 </div>
-                
+
                 <div className="divide-y divide-border max-h-96 overflow-y-auto">
                   {course.modules.map((module, index) => {
                     const Icon = getModuleIcon(module.type);
                     const isComplete = completedModules.includes(module.id);
                     const isCurrent = index === activeModuleIndex;
                     const isExpanded = expandedModules.includes(module.id);
-                    
+
                     return (
                       <div key={module.id}>
                         <button
@@ -461,28 +464,25 @@ const CourseDetail: React.FC = () => {
                             }
                             toggleModuleExpand(module.id);
                           }}
-                          className={`w-full p-4 text-left flex items-start gap-3 transition-colors ${
-                            isCurrent ? 'bg-primary/5' : 'hover:bg-muted'
-                          }`}
+                          className={`w-full p-4 text-left flex items-start gap-3 transition-colors ${isCurrent ? 'bg-primary/5' : 'hover:bg-muted'
+                            }`}
                         >
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                            isComplete 
-                              ? 'bg-success text-success-foreground' 
-                              : isCurrent 
-                                ? 'bg-primary text-primary-foreground'
-                                : 'bg-muted text-muted-foreground'
-                          }`}>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isComplete
+                            ? 'bg-success text-success-foreground'
+                            : isCurrent
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted text-muted-foreground'
+                            }`}>
                             {isComplete ? (
                               <CheckCircle className="w-4 h-4" />
                             ) : (
                               <Icon className="w-4 h-4" />
                             )}
                           </div>
-                          
+
                           <div className="flex-1 min-w-0">
-                            <p className={`font-medium truncate ${
-                              isCurrent ? 'text-primary' : 'text-foreground'
-                            }`}>
+                            <p className={`font-medium truncate ${isCurrent ? 'text-primary' : 'text-foreground'
+                              }`}>
                               {module.title}
                             </p>
                             <p className="text-xs text-muted-foreground capitalize">
@@ -490,14 +490,14 @@ const CourseDetail: React.FC = () => {
                               {module.duration && ` · ${Math.round(module.duration / 60)} min`}
                             </p>
                           </div>
-                          
+
                           {isExpanded ? (
                             <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                           ) : (
                             <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                           )}
                         </button>
-                        
+
                         {isExpanded && (
                           <div className="px-4 pb-4 text-sm text-muted-foreground bg-muted/30">
                             {module.type === 'video' && 'Watch the video lesson to learn key concepts.'}
