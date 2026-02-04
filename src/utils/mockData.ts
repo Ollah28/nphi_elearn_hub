@@ -28,6 +28,7 @@ export interface Course {
   enrolledCount: number;
   rating: number;
   level: 'Beginner' | 'Intermediate' | 'Advanced';
+  assignedManagerId?: string; // Manager who owns this course
 }
 
 export interface UserProgress {
@@ -60,6 +61,18 @@ export interface User {
   completedCourses: string[];
   certificates: Certificate[];
   progress: UserProgress[];
+  assignedManagerId?: string; // For learners - which manager supervises them
+  assignedCourses?: string[]; // For managers - which courses they manage
+  assignedLearners?: string[]; // For managers - which learners they supervise
+}
+
+export interface SystemNotification {
+  id: string;
+  type: 'info' | 'warning' | 'success' | 'alert';
+  message: string;
+  targetRoles: ('learner' | 'admin' | 'manager')[];
+  createdAt: string;
+  expiresAt?: string;
 }
 
 export const mockCourses: Course[] = [
@@ -75,6 +88,7 @@ export const mockCourses: Course[] = [
     enrolledCount: 1245,
     rating: 4.8,
     level: 'Beginner',
+    assignedManagerId: 'manager-1',
     modules: [
       {
         id: 'mod-1-1',
@@ -140,6 +154,7 @@ export const mockCourses: Course[] = [
     enrolledCount: 2341,
     rating: 4.9,
     level: 'Intermediate',
+    assignedManagerId: 'manager-1',
     modules: [
       {
         id: 'mod-2-1',
@@ -199,6 +214,7 @@ export const mockCourses: Course[] = [
     enrolledCount: 1876,
     rating: 4.7,
     level: 'Beginner',
+    assignedManagerId: 'manager-2',
     modules: [
       {
         id: 'mod-3-1',
@@ -252,6 +268,7 @@ export const mockCourses: Course[] = [
     enrolledCount: 1523,
     rating: 4.6,
     level: 'Intermediate',
+    assignedManagerId: 'manager-1',
     modules: [
       {
         id: 'mod-4-1',
@@ -290,6 +307,7 @@ export const mockCourses: Course[] = [
     enrolledCount: 987,
     rating: 4.5,
     level: 'Advanced',
+    assignedManagerId: 'manager-2',
     modules: [
       {
         id: 'mod-5-1',
@@ -366,6 +384,7 @@ export const mockUsers: User[] = [
     joinedAt: '2024-01-15',
     totalCpdPoints: 47,
     completedCourses: ['course-1', 'course-2'],
+    assignedManagerId: 'manager-1',
     certificates: [
       {
         id: 'cert-1',
@@ -400,6 +419,106 @@ export const mockUsers: User[] = [
     ]
   },
   {
+    id: 'user-2',
+    name: 'Jane Smith',
+    email: 'jane.smith@healthorg.com',
+    role: 'learner',
+    department: 'Emergency Medicine',
+    joinedAt: '2024-02-20',
+    totalCpdPoints: 32,
+    completedCourses: ['course-1'],
+    assignedManagerId: 'manager-1',
+    certificates: [
+      {
+        id: 'cert-3',
+        courseId: 'course-1',
+        courseName: 'Public Health Fundamentals',
+        completedAt: '2024-07-10',
+        cpdPoints: 15
+      }
+    ],
+    progress: [
+      {
+        courseId: 'course-2',
+        progress: 75,
+        lastModuleIndex: 2,
+        startedAt: '2024-11-15',
+        quizScores: {}
+      }
+    ]
+  },
+  {
+    id: 'user-3',
+    name: 'Robert Johnson',
+    email: 'robert.johnson@healthorg.com',
+    role: 'learner',
+    department: 'Pharmacy',
+    joinedAt: '2024-03-10',
+    totalCpdPoints: 20,
+    completedCourses: ['course-3'],
+    assignedManagerId: 'manager-2',
+    certificates: [
+      {
+        id: 'cert-4',
+        courseId: 'course-3',
+        courseName: 'Mental Health First Aid',
+        completedAt: '2024-09-05',
+        cpdPoints: 20
+      }
+    ],
+    progress: [
+      {
+        courseId: 'course-5',
+        progress: 30,
+        lastModuleIndex: 0,
+        startedAt: '2024-12-05',
+        quizScores: {}
+      }
+    ]
+  },
+  {
+    id: 'user-4',
+    name: 'Emily Davis',
+    email: 'emily.davis@healthorg.com',
+    role: 'learner',
+    department: 'Radiology',
+    joinedAt: '2024-04-05',
+    totalCpdPoints: 14,
+    completedCourses: ['course-5'],
+    assignedManagerId: 'manager-2',
+    certificates: [
+      {
+        id: 'cert-5',
+        courseId: 'course-5',
+        courseName: 'Health Data Management',
+        completedAt: '2024-10-20',
+        cpdPoints: 14
+      }
+    ],
+    progress: []
+  },
+  {
+    id: 'user-5',
+    name: 'Michael Brown',
+    email: 'michael.brown@healthorg.com',
+    role: 'learner',
+    department: 'Surgery',
+    joinedAt: '2024-05-15',
+    totalCpdPoints: 0,
+    completedCourses: [],
+    assignedManagerId: 'manager-1',
+    certificates: [],
+    progress: [
+      {
+        courseId: 'course-1',
+        progress: 10,
+        lastModuleIndex: 0,
+        startedAt: '2024-12-15',
+        quizScores: {}
+      }
+    ]
+  },
+  {
     id: 'admin-1',
     name: 'Admin User',
     email: 'admin@healthorg.com',
@@ -413,22 +532,87 @@ export const mockUsers: User[] = [
   },
   {
     id: 'manager-1',
-    name: 'Manager User',
-    email: 'manager@healthorg.com',
+    name: 'Sarah Thompson',
+    email: 'sarah.thompson@healthorg.com',
     role: 'manager',
-    department: 'Training',
+    department: 'Clinical Training',
     joinedAt: '2023-06-01',
-    totalCpdPoints: 0,
-    completedCourses: [],
-    certificates: [],
-    progress: []
+    totalCpdPoints: 35,
+    completedCourses: ['course-1'],
+    certificates: [
+      {
+        id: 'cert-m1',
+        courseId: 'course-1',
+        courseName: 'Public Health Fundamentals',
+        completedAt: '2024-03-15',
+        cpdPoints: 15
+      }
+    ],
+    progress: [],
+    assignedCourses: ['course-1', 'course-2', 'course-4'],
+    assignedLearners: ['user-1', 'user-2', 'user-5']
+  },
+  {
+    id: 'manager-2',
+    name: 'David Wilson',
+    email: 'david.wilson@healthorg.com',
+    role: 'manager',
+    department: 'Professional Development',
+    joinedAt: '2023-08-15',
+    totalCpdPoints: 20,
+    completedCourses: ['course-3'],
+    certificates: [
+      {
+        id: 'cert-m2',
+        courseId: 'course-3',
+        courseName: 'Mental Health First Aid',
+        completedAt: '2024-04-20',
+        cpdPoints: 20
+      }
+    ],
+    progress: [],
+    assignedCourses: ['course-3', 'course-5'],
+    assignedLearners: ['user-3', 'user-4']
   }
 ];
 
 export const mockCredentials = [
+  { username: 'learner', password: 'pass', userId: 'user-1' },
   { username: 'user', password: 'pass', userId: 'user-1' },
-  { username: 'admin', password: 'admin', userId: 'admin-1' },
-  { username: 'manager', password: 'manager', userId: 'manager-1' }
+  { username: 'admin', password: 'pass', userId: 'admin-1' },
+  { username: 'manager', password: 'pass', userId: 'manager-1' }
+];
+
+export const mockNotifications: SystemNotification[] = [
+  {
+    id: 'notif-1',
+    type: 'info',
+    message: 'New course "Advanced Emergency Care" will be available next week!',
+    targetRoles: ['learner'],
+    createdAt: '2024-12-01',
+    expiresAt: '2025-01-15'
+  },
+  {
+    id: 'notif-2',
+    type: 'warning',
+    message: 'You have 2 courses with incomplete progress. Complete them to earn CPD points!',
+    targetRoles: ['learner'],
+    createdAt: '2024-12-10'
+  },
+  {
+    id: 'notif-3',
+    type: 'success',
+    message: '3 new learners enrolled in your assigned courses this week.',
+    targetRoles: ['manager'],
+    createdAt: '2024-12-12'
+  },
+  {
+    id: 'notif-4',
+    type: 'alert',
+    message: 'System maintenance scheduled for Dec 20th, 2:00 AM - 4:00 AM UTC.',
+    targetRoles: ['admin'],
+    createdAt: '2024-12-15'
+  }
 ];
 
 export const mockReportData = {
@@ -439,6 +623,12 @@ export const mockReportData = {
     { month: 'Apr', enrollments: 210 },
     { month: 'May', enrollments: 195 },
     { month: 'Jun', enrollments: 230 },
+    { month: 'Jul', enrollments: 215 },
+    { month: 'Aug', enrollments: 245 },
+    { month: 'Sep', enrollments: 260 },
+    { month: 'Oct', enrollments: 280 },
+    { month: 'Nov', enrollments: 295 },
+    { month: 'Dec', enrollments: 310 },
   ],
   completionRates: [
     { course: 'Public Health', rate: 85 },
@@ -446,6 +636,7 @@ export const mockReportData = {
     { course: 'Mental Health', rate: 72 },
     { course: 'Patient Safety', rate: 68 },
     { course: 'Data Management', rate: 65 },
+    { course: 'Community Nursing', rate: 70 },
   ],
   categoryDistribution: [
     { category: 'Public Health', value: 30 },
@@ -459,5 +650,19 @@ export const mockReportData = {
     activeUsers: 2890,
     coursesCompleted: 8923,
     averageCpdPoints: 32
-  }
+  },
+  cpdGrowth: [
+    { month: 'Jan', points: 100 },
+    { month: 'Feb', points: 180 },
+    { month: 'Mar', points: 250 },
+    { month: 'Apr', points: 320 },
+    { month: 'May', points: 400 },
+    { month: 'Jun', points: 480 },
+    { month: 'Jul', points: 520 },
+    { month: 'Aug', points: 600 },
+    { month: 'Sep', points: 680 },
+    { month: 'Oct', points: 750 },
+    { month: 'Nov', points: 820 },
+    { month: 'Dec', points: 900 },
+  ]
 };

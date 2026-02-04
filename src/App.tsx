@@ -9,12 +9,16 @@ import PrivateRoute from "./components/PrivateRoute";
 
 // Pages
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import LearnerDashboard from "./pages/LearnerDashboard";
+import ManagerDashboard from "./pages/ManagerDashboard";
 import Courses from "./pages/Courses";
 import CourseDetail from "./pages/CourseDetail";
 import Profile from "./pages/Profile";
 import Certificates from "./pages/Certificates";
 import AdminDashboard from "./pages/AdminDashboard";
+import UserManagement from "./pages/UserManagement";
 import Reports from "./pages/Reports";
 import NotFound from "./pages/NotFound";
 
@@ -31,16 +35,32 @@ const App = () => (
             <Routes>
               {/* Public Routes */}
               <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
               
-              {/* Protected Routes */}
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              {/* Default redirect based on role */}
+              <Route path="/" element={<Navigate to="/login" replace />} />
+              <Route path="/dashboard" element={<Navigate to="/learner-dashboard" replace />} />
               
-              <Route path="/dashboard" element={
+              {/* Role-Specific Dashboards */}
+              <Route path="/learner-dashboard" element={
                 <PrivateRoute>
-                  <Dashboard />
+                  <LearnerDashboard />
                 </PrivateRoute>
               } />
               
+              <Route path="/manager-dashboard" element={
+                <PrivateRoute allowedRoles={['manager', 'admin']}>
+                  <ManagerDashboard />
+                </PrivateRoute>
+              } />
+              
+              <Route path="/admin-dashboard" element={
+                <PrivateRoute allowedRoles={['admin']}>
+                  <AdminDashboard />
+                </PrivateRoute>
+              } />
+              
+              {/* Shared Routes */}
               <Route path="/courses" element={
                 <PrivateRoute>
                   <Courses />
@@ -69,6 +89,12 @@ const App = () => (
               <Route path="/admin" element={
                 <PrivateRoute allowedRoles={['admin']}>
                   <AdminDashboard />
+                </PrivateRoute>
+              } />
+              
+              <Route path="/users" element={
+                <PrivateRoute allowedRoles={['admin']}>
+                  <UserManagement />
                 </PrivateRoute>
               } />
               

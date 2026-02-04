@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { GraduationCap, User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
@@ -14,17 +14,15 @@ const Login: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = (location.state as any)?.from?.pathname || '/dashboard';
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
     try {
-      const success = await login(username, password);
-      if (success) {
-        navigate(from, { replace: true });
+      const result = await login(username, password);
+      if (result.success) {
+        navigate(result.redirectPath, { replace: true });
       } else {
         setError('Invalid username or password');
       }
@@ -81,7 +79,7 @@ const Login: React.FC = () => {
             <div className="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center shadow-button">
               <GraduationCap className="w-7 h-7 text-primary-foreground" />
             </div>
-            <span className="font-bold text-2xl text-foreground">Health eLearning</span>
+            <span className="font-bold text-2xl text-foreground">NPHI eLearning</span>
           </div>
 
           <div className="text-center mb-8">
@@ -169,20 +167,27 @@ const Login: React.FC = () => {
             </button>
           </form>
 
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Don't have an account?{' '}
+            <Link to="/register" className="text-primary font-medium hover:underline">
+              Register as a Learner
+            </Link>
+          </p>
+
           <div className="mt-8 p-4 bg-muted rounded-lg">
             <p className="text-sm text-muted-foreground text-center mb-3">Demo Credentials:</p>
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="text-center p-2 bg-card rounded border border-border">
                 <p className="font-semibold text-foreground">Learner</p>
-                <p className="text-muted-foreground">user / pass</p>
+                <p className="text-muted-foreground">learner / pass</p>
               </div>
               <div className="text-center p-2 bg-card rounded border border-border">
                 <p className="font-semibold text-foreground">Admin</p>
-                <p className="text-muted-foreground">admin / admin</p>
+                <p className="text-muted-foreground">admin / pass</p>
               </div>
               <div className="text-center p-2 bg-card rounded border border-border">
                 <p className="font-semibold text-foreground">Manager</p>
-                <p className="text-muted-foreground">manager / manager</p>
+                <p className="text-muted-foreground">manager / pass</p>
               </div>
             </div>
           </div>
